@@ -1,6 +1,6 @@
 <h1 align="center">Joseph Santiago</h1>
 <p align="center">
-  <b>Desenvolvedor Full-Stack &amp; Mobile · I.A. aplicada (agentes, RAG) · Arquitetura de sistemas · Automação · Dashboards</b><br>
+  <b>Desenvolvedor Full-Stack &amp; Mobile · Analista de Infraestrutura (Proxmox) · I.A. aplicada (agentes, RAG) · Arquitetura de sistemas · Automação · Dashboards</b><br>
   Crio de ponta a ponta: o app, a I.A. que atende o cliente, a API, o painel que mostra os números e o servidor onde tudo roda.
 </p>
 
@@ -23,6 +23,21 @@
 | 💬 **CRM omnichannel** | CRM de atendimento via WhatsApp, portal de login próprio (GoTrue + PostgREST sobre Postgres) e apps Android/iOS | Web + Android + iOS |
 | 💈 **SaaS para barbearias** | Vitrine de modelos, editor do site, painel master, provisionador automático, atendente de I.A. e app (PWA + Flutter) | Multi-cliente |
 | 🧾 **Fiscal brasileiro** | ERPNext v16 com NF-e, NFC-e e NFS-e e assinatura digital ICP-Brasil (certificado A1), editor de XML da NF-e e monitor da SEFAZ | — |
+| 🖥️ **Infraestrutura de servidores** | Servidor Proxmox de produção no data center da EVEO: VMs, backups, monitoramento, segurança e atendimento dos pedidos de infra da equipe | ~22 VMs e containers · 70 pedidos de infra resolvidos em 3 semanas |
+
+## 🖥️ Infraestrutura (Analista de Infra · Proxmox na EVEO)
+
+Cuido do servidor de produção da empresa: um host **Proxmox VE 9** (HPE ProLiant DL380 Gen10, 252 GB de RAM) no data center da **EVEO**, com cerca de 22 VMs e containers (bancos PostgreSQL, robôs de I.A., mensagerias, CRMs e ERPs), acesso pelo **Teleport** e proxy reverso **Caddy**. A equipe abre os pedidos num painel de demandas, e cada um é fechado com problema, solução, como desfazer e o que ficou pendente. De 26/11 a 19/12/2026 foram **70 pedidos de infraestrutura resolvidos**.
+
+- **Auditoria de saúde do servidor:** 16 auditorias em dezembro, olhando CPU, memória, disco, pressão de I/O (PSI), backups e serviços de cada VM, com plano de correção.
+- **VMs sob medida:** criação de VMs (desenvolvimento, comercial, mídia, hub ótico) e aumento de CPU e memória pela API do Proxmox, só depois de medir o gargalo (sysstat/`sar`).
+- **Monitoramento com alerta no WhatsApp:** vigia das VMs e das mensagerias (VM fora do ar, mensageria que parou de disparar ou perdeu o webhook, já com o motivo do erro). Um **juiz de I.A. (LangGraph)** analisa cada disparo e corta o alarme falso antes de mandar.
+- **Backup e recuperação:** backup automático das VMs (vzdump) com envio a Object Storage S3 e diagnóstico do envio lento; backup do PostgreSQL com 51 bancos, incluindo a recuperação de um banco com página corrompida **sem perder dado**; bloco ilegível em disco de VM; retenção de backups ajustada para liberar disco (de 97% para 72%).
+- **Incidentes:** falha de disco do servidor (RAID e NVMe, com troca), `/etc/hosts` apagado pelo cloud-init no reboot, serviços que não voltavam depois de reinício (webhooks, PostgreSQL com erro 500 nas I.As) e CRM fora do ar.
+- **Segurança:** auditoria de segurança da frota com plano de correção, avaliação **NIST CSF 2.0**, auditorias por camada do modelo OSI, filtro de IP e MAC em todas as VMs, levantamento de acessos, remoção de usuários sem uso e permissões no Proxmox e no Teleport.
+- **Atualizar sem parar o cliente:** atualização de CRM de WhatsApp com snapshot antes (9 min fora, as lojas voltaram sozinhas sem ler QR de novo) e **deploy blue/green** do sistema de demandas, que atualiza sem tirar o site do ar nem derrubar chamada de vídeo.
+- **Desempenho:** Redis para filas e cache de permissões, telas que se atualizam sozinhas em tempo real em vez de consultar a cada 4 s, e kanbans que caíram de 3,3 MB / 0,9 s para 669 KB / 0,3 s ao abrir.
+- **Rede e contingência:** rotas no proxy reverso, reserva das mensagerias numa VPS fora do servidor principal, inventário do que roda em cada VM e análise de VPS com CPU limitada.
 
 ## 📱 Mobile
 
@@ -108,7 +123,10 @@
 **Infra, DevOps e segurança**
 ![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-![Proxmox](https://img.shields.io/badge/Proxmox-E57000?logo=proxmox&logoColor=white)
+![Proxmox](https://img.shields.io/badge/Proxmox_VE-E57000?logo=proxmox&logoColor=white)
+![Teleport](https://img.shields.io/badge/Teleport-512FC9?logo=teleport&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-009639?logo=nginx&logoColor=white)
+![S3](https://img.shields.io/badge/S3_Object_Storage-569A31?logo=amazons3&logoColor=white)
 ![Caddy](https://img.shields.io/badge/Caddy-1F88C0?logo=caddy&logoColor=white)
 ![systemd](https://img.shields.io/badge/systemd-201A1E)
 ![Git](https://img.shields.io/badge/Git-F05032?logo=git&logoColor=white)
@@ -117,7 +135,7 @@
 ## 🧩 Competências
 
 - **Produto ponta a ponta:** do requisito à publicação na loja, com QA, monitoramento e correção em produção
-- **Infraestrutura:** servidor Proxmox com ~20 VMs, ~100 containers Docker, proxy reverso, backups e observabilidade
+- **Infraestrutura:** analista de infra do servidor Proxmox na EVEO (~22 VMs e containers, ~100 containers Docker), proxy reverso, backups, monitoramento com alerta no WhatsApp e atendimento dos pedidos de infra da equipe
 - **Segurança:** varredura de vulnerabilidades (OpenVAS/Greenbone, Trivy, Nuclei), avaliação NIST CSF, auditoria de servidores e endurecimento
 - **Automação:** robôs de navegador, scripts de operação, integração com ERPs e APIs de terceiros
 - **Desktop Linux:** extensões do GNOME Shell (GJS) e ajustes de desempenho
